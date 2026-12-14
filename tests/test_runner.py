@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from agent.guardrails import is_destructive
 from agent.runner import DryRunBackend, WorkflowRunner, _summarize
 from agent.workflows import sample_workflow
 
@@ -64,3 +65,11 @@ def test_summarize_truncates_long_ui_tree():
     assert out["tree"].startswith("x" * 200)
     assert "truncated 500 chars" in out["tree"]
     assert _summarize({"ok": True, "tree": "short"})["tree"] == "short"
+
+
+def test_destructive_action_matching_is_case_insensitive():
+    assert is_destructive("delete")
+    assert is_destructive("Delete")
+    assert is_destructive(" DELETE ")
+    assert is_destructive("Send_Message")
+    assert not is_destructive("get_tree")

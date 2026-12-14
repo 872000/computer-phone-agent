@@ -57,8 +57,13 @@ _DESTRUCTIVE_HINTS = ("delete", "uninstall", "erase", "format", "factory_reset")
 
 
 def is_destructive(action: str, params: Dict[str, Any] | None = None) -> bool:
-    """Return True if the action/params look destructive."""
-    if action in DESTRUCTIVE_ACTIONS:
+    """Return True if the action/params look destructive.
+
+    The action name is matched case-insensitively (and ignoring
+    surrounding whitespace) so ``"Delete"`` cannot slip past a policy
+    written for ``"delete"``.
+    """
+    if action.strip().lower() in DESTRUCTIVE_ACTIONS:
         return True
     for value in (params or {}).values():
         text = str(value).lower()
